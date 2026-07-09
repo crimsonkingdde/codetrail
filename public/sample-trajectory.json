@@ -1,0 +1,306 @@
+{
+  "instance_id": "django-import-export__django-import-export-1772",
+  "instruction": "Fix the bug where is_create param is not passed into do_instance_save() method.",
+  "instance": {
+    "instance_id": "django-import-export__django-import-export-1772",
+    "repo": "django-import-export/django-import-export",
+    "base_commit": "36dc2780d2a562c132d73979ac26018d87995485",
+    "language": "Python",
+    "task_category": "bug_fix",
+    "problem_statement": "is_create param should be passed into new do_instance_save() method.",
+    "FAIL_TO_PASS": [
+      "tests/.../test_data_import.py::DataImportTests::test_import_data_new_override_do_instance_save"
+    ],
+    "PASS_TO_PASS": [
+      "tests/.../test_data_import.py::DataImportTests::test_import_data_new",
+      "tests/.../test_data_import.py::DataImportTests::test_import_data_update"
+    ],
+    "patch": "",
+    "test_patch": "",
+    "created_at": "2024-03-12T15:36:02Z",
+    "git_context": {
+      "initial_state": {
+        "import_export/resources.py": "# ... save_instance and do_instance_save method definitions ..."
+      },
+      "final_diff": "diff --git a/import_export/resources.py b/import_export/resources.py\n@@ -310 +310 @@\n-                self.do_instance_save(instance)\n+                self.do_instance_save(instance, is_create)\n@@ -313 +313,2 @@\n-    def do_instance_save(self, instance):\n+    def do_instance_save(self, instance, is_create):\n+        :param is_create: boolean flag for create vs update"
+    }
+  },
+  "metadata": {
+    "agent": "Claude Code",
+    "model": "claude-opus-4-6-20250514",
+    "thinking_mode": "slow",
+    "max_iterations": 25
+  },
+  "trajectory": [
+    {
+      "role": "user",
+      "content": "Fix the bug: is_create param should be passed into do_instance_save() method. Look at import_export/resources.py around line 305."
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>I need to read the source file to understand the current implementation.</thinking>\nLet me read the relevant source file."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_001",
+          "name": "read_file",
+          "input": {
+            "filePath": "import_export/resources.py",
+            "offset": 300,
+            "limit": 25
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_001",
+          "content": [
+            {
+              "type": "text",
+              "text": "Line 305-310: save_instance() has is_create param but does not pass it to do_instance_save()"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>I can see the bug. save_instance() receives is_create but line 310 calls do_instance_save(instance) without passing it. Also the do_instance_save method signature needs updating.</thinking>\nI can see the issue clearly."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_002",
+          "name": "read_file",
+          "input": {
+            "filePath": "tests/core/tests/test_resources/test_modelresource/test_data_import.py",
+            "offset": 125,
+            "limit": 20
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_002",
+          "content": [
+            {
+              "type": "text",
+              "text": "Test expects do_instance_save to receive is_create parameter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>Test confirms expected behavior. Two changes needed:\n1. Line 310: add is_create argument to do_instance_save() call\n2. Line 313: add is_create to do_instance_save() method signature\n3. Add docstring for the new param</thinking>\nTwo changes needed in resources.py"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_003",
+          "name": "edit_file",
+          "input": {
+            "filePath": "import_export/resources.py",
+            "oldString": "self.do_instance_save(instance)",
+            "newString": "self.do_instance_save(instance, is_create)"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_003",
+          "content": [
+            {
+              "type": "text",
+              "text": "Edit applied successfully at line 310."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_004",
+          "name": "edit_file",
+          "input": {
+            "filePath": "import_export/resources.py",
+            "oldString": "def do_instance_save(self, instance):",
+            "newString": "def do_instance_save(self, instance, is_create):"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_004",
+          "content": [
+            {
+              "type": "text",
+              "text": "Edit applied successfully at line 313."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>Both edits done. Now run the test to verify.</thinking>\nRunning test to verify..."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_005",
+          "name": "execute_command",
+          "input": {
+            "command": "pytest tests/.../test_data_import.py::DataImportTests::test_import_data_new_override_do_instance_save -v",
+            "workdir": "/testbed/django-import-export"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_005",
+          "content": [
+            {
+              "type": "text",
+              "text": "1 passed in 0.28s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>Test passed! Let me also run related tests to check for regressions.</thinking>\nTest passes! Let me run full test suite for this file."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_006",
+          "name": "execute_command",
+          "input": {
+            "command": "pytest tests/.../test_data_import.py -v",
+            "workdir": "/testbed/django-import-export"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_006",
+          "content": [
+            {
+              "type": "text",
+              "text": "7 passed in 0.55s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "<thinking>All 7 tests pass, no regressions. Let me also update the changelog.</thinking>\nAll tests pass. Updating changelog."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_007",
+          "name": "read_file",
+          "input": {
+            "filePath": "docs/changelog.rst",
+            "offset": 8,
+            "limit": 8
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_007",
+          "content": [
+            {
+              "type": "text",
+              "text": "Changelog entries for 4.0.0-rc.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_008",
+          "name": "edit_file",
+          "input": {
+            "filePath": "docs/changelog.rst",
+            "oldString": "- fix: YAML export",
+            "newString": "- pass is_create param into do_instance_save (#1772)\n- fix: YAML export"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_008",
+          "content": [
+            {
+              "type": "text",
+              "text": "Edit applied successfully."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "Fix complete. Summary:\n1. resources.py line 310: added is_create argument to do_instance_save() call\n2. resources.py line 313: added is_create parameter to do_instance_save() method signature\n3. docs/changelog.rst: added changelog entry\nAll 7 tests passing, 0 regressions."
+    }
+  ]
+}
